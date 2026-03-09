@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Quản Lý Môn Học</title>
+
+        <!-- Bootstrap CSS -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+
+        <!-- Font Awesome -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        />
+
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="/index.css" />
+    </head>
+    <body>
+        <div class="container">
+            <!-- Header -->
+            <div class="main-header">
+                <h1>
+                    <i class="fas fa-book-open"></i> Hệ Thống Quản Lý Môn Học
+                </h1>
+                <p>Thêm, sửa, xóa và quản lý các môn học</p>
+            </div>
+
+            <!-- Form thêm/sửa môn học -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-plus-circle"></i>
+                    <span id="formTitle">Thêm Môn Học Mới</span>
+                </div>
+                <div class="card-body">
+                    <form
+                        id="subjectForm"
+                        action="/api/subjects/save"
+                        method="POST"
+                    >
+                        <input type="hidden" id="subjectId" name="id" />
+                        <input type="hidden" id="isEdit" value="false" />
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">
+                                    <i class="fas fa-pencil-alt"></i> Tên Môn
+                                    Học <span class="text-danger">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="name"
+                                    name="name"
+                                    placeholder="Nhập tên môn học"
+                                    required
+                                />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="type" class="form-label">
+                                    <i class="fas fa-list"></i> Loại Môn Học
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <select
+                                    class="form-select"
+                                    id="type"
+                                    name="type"
+                                    required
+                                >
+                                    <option value="">-- Chọn loại --</option>
+                                    <option value="1">Lý thuyết</option>
+                                    <option value="2">Thực hành</option>
+                                    <option value="3">Bài tập</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="semester" class="form-label">
+                                    <i class="fas fa-calendar-alt"></i> Học Kỳ
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="semester"
+                                    name="semester"
+                                    placeholder="Nhập học kỳ (VD: 1, 2, 3...)"
+                                    required
+                                />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="faculty" class="form-label">
+                                    <i class="fas fa-university"></i> Khoa
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="faculty"
+                                    name="faculty"
+                                    placeholder="Nhập tên khoa"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="image" class="form-label">
+                                    <i class="fas fa-image"></i> Link Hình Ảnh
+                                </label>
+                                <input
+                                    type="url"
+                                    class="form-control"
+                                    id="image"
+                                    name="image"
+                                    placeholder="https://via.placeholder.com/150"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end">
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="cancelBtn"
+                                style="display: none"
+                            >
+                                <i class="fas fa-times"></i> Hủy
+                            </button>
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                                id="submitBtn"
+                            >
+                                <i class="fas fa-save"></i> Lưu Môn Học
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Danh sách môn học -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list"></i> Danh Sách Môn Học
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Hình Ảnh</th>
+                                    <th>Tên Môn Học</th>
+                                    <th>Loại</th>
+                                    <th>Học Kỳ</th>
+                                    <th>Khoa</th>
+                                    <th>Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectTableBody">
+                                <!-- Dữ liệu sẽ được load bằng JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal xác nhận xóa -->
+        <div class="modal fade" id="deleteModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-exclamation-triangle"></i> Xác Nhận
+                            Xóa
+                        </h5>
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>
+                            Bạn có chắc chắn muốn xóa môn học
+                            <strong id="deleteSubjectName"></strong> không?
+                        </p>
+                        <p class="text-muted">
+                            Thao tác này không thể hoàn tác!
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            <i class="fas fa-times"></i> Hủy
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-danger"
+                            id="confirmDeleteBtn"
+                        >
+                            <i class="fas fa-trash"></i> Xóa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Custom JavaScript -->
+        <script>
+            let deleteModal;
+            let currentDeleteId;
+
+            // Khởi tạo modal
+            document.addEventListener("DOMContentLoaded", function () {
+                deleteModal = new bootstrap.Modal(
+                    document.getElementById("deleteModal"),
+                );
+                loadSubjects();
+            });
+
+            // Hàm load danh sách môn học
+            async function loadSubjects() {
+                try {
+                    const response = await fetch("/api/subjects");
+                    const subjects = await response.json();
+
+                    const tbody = document.getElementById("subjectTableBody");
+
+                    if (subjects.length === 0) {
+                        tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <h4>Chưa có môn học nào</h4>
+                                <p>Hãy thêm môn học đầu tiên của bạn!</p>
+                            </td>
+                        </tr>
+                    `;
+                        return;
+                    }
+
+                    tbody.innerHTML = subjects
+                        .map((subject) => {
+                            const typeText =
+                                subject.type == 1
+                                    ? "Lý thuyết"
+                                    : subject.type == 2
+                                      ? "Thực hành"
+                                      : "Bài tập";
+                            const typeBadge =
+                                subject.type == 1
+                                    ? "bg-primary"
+                                    : subject.type == 2
+                                      ? "bg-success"
+                                      : "bg-info";
+
+                            return `
+                        <tr>
+                            <td>${subject.id}</td>
+                            <td>
+                                <img src="${subject.image || "https://via.placeholder.com/150"}" 
+                                     alt="${subject.name}" 
+                                     class="subject-image"
+                                     onerror="this.src='https://via.placeholder.com/150'">
+                            </td>
+                            <td><strong>${subject.name}</strong></td>
+                            <td><span class="badge ${typeBadge}">${typeText}</span></td>
+                            <td>${subject.semester}</td>
+                            <td>${subject.faculty}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-warning" onclick="editSubject('${subject.id}')">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="showDeleteConfirm('${subject.id}', '${subject.name}')">
+                                        <i class="fas fa-trash"></i> Xóa
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                        })
+                        .join("");
+                } catch (error) {
+                    console.error("Lỗi khi load môn học:", error);
+                    alert("Không thể tải danh sách môn học!");
+                }
+            }
+
+            // Xử lý submit form - Bây giờ form sẽ submit trực tiếp qua action
+            // Không cần preventDefault nữa, form sẽ tự động POST đến /api/subjects/save
+
+            // Hàm sửa môn học
+            async function editSubject(id) {
+                try {
+                    const response = await fetch(`/api/subjects/${id}`);
+                    const subject = await response.json();
+
+                    document.getElementById("subjectId").value = subject.id;
+                    document.getElementById("name").value = subject.name;
+                    document.getElementById("type").value = subject.type;
+                    document.getElementById("semester").value =
+                        subject.semester;
+                    document.getElementById("faculty").value = subject.faculty;
+                    document.getElementById("image").value =
+                        subject.image || "";
+                    document.getElementById("isEdit").value = "true";
+
+                    document.getElementById("formTitle").textContent =
+                        "Sửa Môn Học";
+                    document.getElementById("submitBtn").innerHTML =
+                        '<i class="fas fa-save"></i> Cập Nhật';
+                    document.getElementById("cancelBtn").style.display =
+                        "inline-block";
+
+                    // Scroll to form
+                    document
+                        .querySelector(".card")
+                        .scrollIntoView({ behavior: "smooth" });
+                } catch (error) {
+                    console.error("Lỗi:", error);
+                    alert("Không thể tải thông tin môn học!");
+                }
+            }
+
+            // Hiển thị modal xác nhận xóa
+            function showDeleteConfirm(id, name) {
+                currentDeleteId = id;
+                document.getElementById("deleteSubjectName").textContent = name;
+                deleteModal.show();
+            }
+
+            // Xử lý xóa môn học
+            document
+                .getElementById("confirmDeleteBtn")
+                .addEventListener("click", async function () {
+                    try {
+                        const response = await fetch(
+                            `/api/subjects/${currentDeleteId}`,
+                            {
+                                method: "DELETE",
+                            },
+                        );
+
+                        if (response.ok) {
+                            alert("Xóa môn học thành công!");
+                            deleteModal.hide();
+                            loadSubjects();
+                        } else {
+                            const error = await response.json();
+                            alert(
+                                "Lỗi: " +
+                                    (error.message || "Không thể xóa môn học"),
+                            );
+                        }
+                    } catch (error) {
+                        console.error("Lỗi:", error);
+                        alert("Đã xảy ra lỗi khi xóa môn học!");
+                    }
+                });
+
+            // Xử lý nút hủy
+            document
+                .getElementById("cancelBtn")
+                .addEventListener("click", resetForm);
+
+            // Reset form
+            function resetForm() {
+                document.getElementById("subjectForm").reset();
+                document.getElementById("subjectId").value = "";
+                document.getElementById("isEdit").value = "false";
+                document.getElementById("formTitle").textContent =
+                    "Thêm Môn Học Mới";
+                document.getElementById("submitBtn").innerHTML =
+                    '<i class="fas fa-save"></i> Lưu Môn Học';
+                document.getElementById("cancelBtn").style.display = "none";
+            }
+        </script>
+    </body>
+</html>

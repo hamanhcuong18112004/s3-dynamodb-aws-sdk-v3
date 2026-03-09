@@ -1,0 +1,25 @@
+{
+    "name": "hamanhcuong_22646171_lab456_lamlai",
+    "version": "1.0.0",
+    "description": "Làm lại bài tập aws tuần 456 sau khi lấy lại account",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "start": "node index.js",
+        "dev": "nodemon index.js"
+    },
+    "author": "Hà Mạnh Cường",
+    "license": "ISC",
+    "dependencies": {
+        "@aws-sdk/client-dynamodb": "^3.1000.0",
+        "@aws-sdk/client-s3": "^3.1000.0",
+        "@aws-sdk/lib-dynamodb": "^3.1000.0",
+        "@aws-sdk/lib-storage": "^3.1000.0",
+        "body-parser": "^2.2.2",
+        "dotenv": "^17.3.1",
+        "ejs": "^4.0.1",
+        "express": "^5.2.1",
+        "express-session": "^1.19.0",
+        "uuid": "^13.0.0"
+    }
+}
